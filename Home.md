@@ -5,7 +5,7 @@
 
 # 기능
 
-# 결과 조회
+## 결과 조회
 
 `GET /players/{playerNickname}`
 
@@ -15,7 +15,7 @@
 
 또한, 여러 매치들을 체크하여 총 합산 킬, 어시스트, 데미지를 계산해준다.
 
-# 경기 분석
+## 경기 분석
 
 `GET /matches/{matchId}?player=playerNickname`
 
