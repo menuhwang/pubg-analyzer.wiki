@@ -1,3 +1,384 @@
+# API 명세서
+1. Match
+2. Player
+3. Report
+
+## 1. Match
+
+### [admin] 매치 조회 (페이징)
+
+`GET` `/matches`
+
+- Parameters
+    - size : 한 페이지에 조회할 매치 개수
+    - page : 조회할 페이지 번호
+
+***Response***
+
+**200**
+
+```json
+{
+    "status": 200,
+    "success": true,
+    "result": {
+        "displayPagesNum": int,
+        "paginationStartNum": int,
+        "paginationEndNum": int,
+        "content": MatchRes[]
+    }
+}
+```
+
+**403**
+
+```json
+{
+    "status": 403,
+    "success": false,
+    "result": {
+        "message": "접근 권한이 없습니다."
+    }
+}
+```
+
+### [admin] 매치 삭제
+
+`DELETE` `/matches/{id}`
+
+***Response***
+
+**200**
+
+```json
+{
+    "status": 200,
+    "success": true,
+    "result": {
+        "id": string
+    }
+}
+```
+
+**403**
+
+```json
+{
+    "status": 403,
+    "success": false,
+    "result": {
+        "message": "접근 권한이 없습니다."
+    }
+}
+```
+
+### 플레이어 매치 조회
+
+`GET` `/matches/player/{nickname}`
+
+- Parameters
+    - size : 한 페이지에 조회할 매치 개수
+    - page : 조회할 페이지 번호
+
+***Response***
+
+**200**
+
+```json
+{
+    "status": 200,
+    "success": true,
+    "result": {
+        "player": string,
+        "matches": {
+            "displayPagesNum": int,
+            "paginationStartNum": int,
+            "paginationEndNum": int,
+            "content": MatchStatsRes[]
+    }
+}
+```
+
+### Model
+
+- MatchRes
+    
+    ```json
+    {
+        "id": string,
+        "gameMode": {
+            "eng": string,
+            "kor": string
+        },
+        "MapName": {
+            "eng": string,
+            "kor": string
+        },
+        "MatchType": {
+            "eng": string,
+            "kor": string
+        },
+        "duration": int,
+        "customMatch": boolean,
+        "rosters": int,
+        "createdAt": yyyy-MM-dd'T'hh:mm:ss
+    }
+    ```
+    
+
+- MatchStatsRes
+    
+    ```json
+    {
+        "match": MatchRes,
+        "roster": RosterRes,
+        "stats": PariticipantRes
+    }
+    ```
+    
+
+- RosterRes
+    
+    ```json
+    {
+        "won": boolean,
+        "participants": ParticipantRes
+    }
+    ```
+    
+
+- ParticipantRes
+    
+    ```json
+    {
+        "name": string,
+        "rank": int,
+        "kills": int,
+        "assists": int,
+        "damageDealt": float,
+        "revives": int,
+    }
+    ```
+    
+
+## 2. Player
+
+### 전적 갱신
+
+`PATCH` `/players/{nickname}`
+
+***Response***
+
+**200**
+
+```json
+{
+    "status": 200,
+    "success": true,
+    "result": null
+}
+```
+
+**404**
+
+```json
+{
+    "status": 404,
+    "success": false,
+    "result": {
+        "message": "해당 플레이어를 찾을 수 없습니다."
+    }
+}
+```
+
+## 3. Report
+
+### 매치 분석
+
+`GET` `/report/match/{matchId}/player/{nickname}`
+
+***Response***
+
+**200**
+
+```json
+{
+    "status": 200,
+    "success": true,
+    "result": {
+        "matchInfo": MatchInfoRes,
+        "matchResult": MatchResultRes,
+        "data": AnalyzerRes
+    }
+}
+```
+
+**404**
+
+```json
+{
+    "status": 404,
+    "success": false,
+    "result": {
+        "message": "해당 매치를 찾을 수 없습니다."
+    }
+}
+```
+
+```json
+{
+    "status": 404,
+    "success": false,
+    "result": {
+        "message": "잘못된 플레이어 이름입니다."
+    }
+}
+```
+
+### Model
+
+- MatchInfoRes
+    
+    ```json
+    {
+        "id": string,
+        "matchType": {
+            "eng": string,
+            "kor": string
+        },
+        "mapName": {
+            "eng": string,
+            "kor": string
+        },
+        "gameMode": {
+            "eng": string,
+            "kor": string
+        },
+        "createdAt": yyyy-MM-dd'T'hh:mm:ss,
+        "duration": int
+    }
+    ```
+    
+- MatchResultRes
+    
+    ```json
+    {
+        "rank": int,
+        "rosters": int,
+        "member": string[],
+        "kills": int,
+        "assists": int,
+        "damageDealt": float,
+        "revives": int
+    }
+    ```
+    
+- AnalyzerRes
+    
+    ```json
+    {
+        "killLog": KillLogRes[],
+        "damageLog": DamageLogRes[],
+        "player": int,
+        "bot": int,
+        "victimPlayerDamageDealt": {
+            victimName: {
+                attackerName: float
+            }
+        },
+        "victimDamageLog": {
+            victimName: DamageLogRes[]
+        },
+        "charts": {
+            "phaseDamageChart": {
+                "datasets": {
+                    "data": float[]
+                }
+            },
+            "contributeDamageChart": {
+                "datasets": {
+                    "data": float[],
+                    "label": string
+                }[],
+                "labels": string[]
+            }
+        }
+    }
+    ```
+    
+- KillLogRes
+    
+    ```json
+    {
+        "timestamp": yyyy-MM-dd'T'hh:mm:ss,
+        "victim": CharacterRes,
+        "dBNOMaker": CharacterRes,
+        "dBNOInfo": DamageInfoRes,
+        "finisher": CharacterRes,
+        "finishInfo": DamageInfoRes,
+        "killer": CharacterRes,
+        "killInfo": DamageInfoRes,
+        "suicide": boolean
+    }
+    ```
+    
+- DamageLogRes
+    
+    ```json
+    {
+        "timestamp": yyyy-MM-dd'T'hh:mm:ss,
+        "attacker": CharacterRes,
+        "victim": CharacterRes,
+        "damageTypeCategory": {
+            "eng": string,
+            "kor": string
+        },
+        "damageReason": {
+            "eng": string,
+            "kor": string
+        },
+        "damageCauserName": {
+            "eng": string,
+            "kor": string
+        },
+        "damage": float,
+        "phase": int
+    }
+    ```
+    
+- CharacterRes
+    
+    ```json
+    {
+        "name": string,
+        "teamId": int,
+        "health": float,
+        "ranking": int,
+        "accountId": string,
+        "bot": boolean
+    }
+    ```
+    
+- DamageInfoRes
+    
+    ```json
+    {
+        "damageReason": {
+            "eng": string,
+            "kor": string
+        },
+        "damageTypeCategory": {
+            "eng": string,
+            "kor": string
+        },
+        "damageCauserName": {
+            "eng": string,
+            "kor": string
+        },
+        "distance": float
+    }
+    ```
+
 # 페이지 사용법
 
 ## 유저 검색
