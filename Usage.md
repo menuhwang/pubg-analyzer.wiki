@@ -2,6 +2,7 @@
 1. Match
 2. Player
 3. Report
+4. Share
 
 ## 1. Match
 
@@ -378,6 +379,48 @@
         "distance": float
     }
     ```
+
+## 4. Share
+### 링크 공유
+`POST` `/share`
+
+***Request***
+
+```json
+{
+    "link": "/report/~"
+}
+```
+
+***Response***
+
+**200**
+
+```json
+{
+    "status": 200,
+    "success": true,
+    "result": {
+        "path": "/share/bf9da~"
+    }
+}
+```
+
+### 숏링크 검색
+`GET` `/share/{id}`
+
+***Response***
+
+**200**
+```json
+{
+    "status": 200,
+    "success": true,
+    "result": {
+        "path": "/report/~~",
+    }
+}
+```
 
 # 페이지 사용법
 
